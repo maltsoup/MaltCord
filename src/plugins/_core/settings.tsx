@@ -6,13 +6,14 @@
 
 import { definePluginSettings, useSettings } from "@api/Settings";
 import { Heading } from "@components/Heading";
-import { BackupRestoreIcon, BookmarkIcon, CloudIcon, CogWheel, InfoIcon, LogIcon, PaintbrushIcon, PatchHelperIcon, PluginsIcon, SafetyIcon, TestCordIcon, UpdaterIcon } from "@components/Icons";
+import { BackupRestoreIcon, BookmarkIcon, CloudIcon, CogWheel, InfoIcon, LogIcon, PaintbrushIcon, PatchHelperIcon, PluginsIcon, SafetyIcon, TestCordIcon, UpdaterIcon, UserIcon } from "@components/Icons";
 import { Paragraph } from "@components/Paragraph";
 import {
     BackupAndRestoreTab,
     ChangelogTab,
     CloudTab,
     HealthTab,
+    MaltCordUsersTab,
     PatchHelperTab,
     PluginsTab,
     PresetsTab,
@@ -25,6 +26,7 @@ import {
 import { gitHashShort } from "@shared/vencordUserAgent";
 import { Devs } from "@utils/constants";
 import { isTruthy } from "@utils/guards";
+import { startMaltCordPresence, stopMaltCordPresence } from "@utils/maltcordPresence";
 import { Margins } from "@utils/margins";
 import definePlugin, { IconProps, OptionType } from "@utils/types";
 import { waitFor } from "@webpack";
@@ -640,6 +642,11 @@ const settings = definePluginSettings({
         description: "Show MaltCord settings categories inline on the main MaltCord page instead of as separate sidebar tabs",
         default: false
     },
+    maltcordUsersEnabled: {
+        type: OptionType.BOOLEAN,
+        description: "Share your Discord ID, username and avatar so you appear in the MaltCord Users list",
+        default: true
+    },
     experimentalDataStoreExport: {
         type: OptionType.BOOLEAN,
         description: "Force export and import of DataStore even when it's too large. Uses chunked processing to avoid memory issues.",
@@ -661,6 +668,14 @@ export default definePlugin({
     required: true,
 
     settings,
+
+    start() {
+        startMaltCordPresence();
+    },
+
+    stop() {
+        stopMaltCordPresence();
+    },
 
     patches: [
         {
@@ -756,6 +771,13 @@ export default definePlugin({
                 title: "Themes",
                 Component: ThemesTab,
                 Icon: PaintbrushIcon
+            },
+            {
+                key: "testcord_users",
+                title: "Users",
+                panelTitle: "MaltCord Users",
+                Component: MaltCordUsersTab,
+                Icon: UserIcon
             },
             !IS_UPDATER_DISABLED && UpdaterTab && {
                 key: "testcord_updater",

@@ -1,0 +1,118 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.vc-maltcord-users-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.vc-maltcord-users-title {
+    margin: 0 0 8px;
+}
+
+.vc-maltcord-users-sharing {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 20px 0 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--background-secondary);
+}
+
+.vc-maltcord-users-sharing-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-normal);
+}
+
+.vc-maltcord-users-sharing-desc {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.vc-maltcord-users-counts {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 12px 0 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.vc-maltcord-users-counts b {
+    color: var(--text-normal);
+}
+
+.vc-maltcord-users-updated {
+    margin-left: auto;
+    font-size: 12px;
+}
+
+.vc-maltcord-users-section-title {
+    margin: 20px 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.vc-maltcord-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+}
+
+.vc-maltcord-user:hover {
+    background: var(--background-modifier-hover);
+}
+
+.vc-maltcord-user-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.vc-maltcord-user-name {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-normal);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-maltcord-user-handle {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.vc-maltcord-user-status {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.vc-maltcord-users-empty,
+.vc-maltcord-users-error {
+    margin-top: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--background-secondary);
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.vc-maltcord-users-error {
+    color: var(--status-danger, #ed4245);
+}

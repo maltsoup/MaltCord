@@ -10,6 +10,7 @@ export { PrivacySecurityPanel } from "../PrivacySecurityPanel";
 export * from "./BaseTab";
 export { default as ChangelogTab } from "./changelog";
 export { default as HealthTab } from "./health";
+export { default as MaltCordUsersTab } from "./maltcordUsers";
 export { default as PatchHelperTab } from "./patchHelper";
 export { default as PluginsTab } from "./plugins";
 export { openContributorModal } from "./plugins/ContributorModal";

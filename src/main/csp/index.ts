@@ -81,6 +81,7 @@ export const CspPolicies: PolicyMap = {
     "themes.equicord.org": [...ImageAndCssSrc, ...ConnectSrc], // theme marketplace previews, CSS + API
     "equicord.org": ImageSrc, // plugin card / settings icons
     "cloud.equicord.org": ConnectSrc, // Equicord Cloud settings sync
+    "krxdvvbxbflznjvietzz.supabase.co": ConnectSrc, // MaltCord users list
     "spotify-lyrics-api-pi.vercel.app": ConnectSrc,
     "api.cord.cat": ConnectSrc,
     "fonts.google.com": ConnectSrc, // Google Fonts catalog RPC (font browser plugins)

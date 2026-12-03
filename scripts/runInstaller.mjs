@@ -1,0 +1,334 @@
+/*
+ * Vencord, a modification for Discord's desktop app
+ * Copyright (c) 2023 Vendicated and contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+import "./checkNodeVersion.js";
+
+import { execFileSync } from "child_process";
+import { chmodSync, copyFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "fs";
+import { dirname, join } from "path";
+import { createInterface } from "readline";
+import { Readable } from "stream";
+import { finished } from "stream/promises";
+import { fileURLToPath } from "url";
+
+const USER_AGENT = "TestCord (https://codeberg.org/Testcord/Testcord)";
+
+const BASE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
+const FILE_DIR = join(BASE_DIR, "dist", "Installer");
+const ETAG_FILE = join(FILE_DIR, "etag.txt");
+
+function byArch(files) {
+    return files[process.arch] ?? files.default;
+}
+
+function getCandidateFilenames() {
+    switch (process.platform) {
+        case "win32":
+            return byArch({
+                arm64: ["testaller-windows-arm64-cli.exe"],
+                ia32: ["testaller-windows-x86-cli.exe"],
+                default: ["testaller-windows-x64-cli.exe"]
+            });
+        case "linux":
+            return byArch({
+                default: ["testaller-linux-x64-cli"]
+            });
+        case "darwin":
+            return byArch({
+                arm64: ["testaller-macos-arm64-cli"],
+                default: ["testaller-macos-x64-cli"]
+            });
+        default:
+            throw new Error(
+                `No TestCord installer exists for ${process.platform}. ` +
+                "Use the GoofCord method (see GoofCordGuide.md) or build the installer from https://codeberg.org/Testcord/Testcordinstaller"
+            );
+    }
+}
+
+async function resolveInstallerInfo() {
+    if (process.env.TESTCORD_INSTALLER_URL) {
+        const url = process.env.TESTCORD_INSTALLER_URL;
+        const filename = url.split("/").pop().split("?")[0] || getCandidateFilenames()[0];
+        return { filename, downloadUrl: url };
+    }
+
+    const candidates = getCandidateFilenames();
+
+    // Fetch latest release metadata from Codeberg
+    try {
+        const res = await fetch("https://codeberg.org/api/v1/repos/Testcord/Testcordinstaller/releases/latest", {
+            headers: { "User-Agent": USER_AGENT }
+        });
+        if (res.ok) {
+            const data = await res.json();
+            for (const name of candidates) {
+                const asset = data.assets?.find(a => a.name === name);
+                if (asset?.browser_download_url) {
+                    return {
+                        filename: asset.name,
+                        downloadUrl: asset.browser_download_url,
+                        size: asset.size
+                    };
+                }
+            }
+        }
+    } catch { }
+
+    // Fallback to direct release download URL
+    const filename = candidates[0];
+    return {
+        filename,
+        downloadUrl: `https://codeberg.org/Testcord/Testcordinstaller/releases/download/v0.1.0/${filename}`
+    };
+}
+
+async function ensureBinary() {
+    const info = await resolveInstallerInfo();
+    const filename = info.filename;
+    const outputFile = join(FILE_DIR, filename);
+
+    mkdirSync(FILE_DIR, { recursive: true });
+
+    const cachedEtag = existsSync(outputFile) && existsSync(ETAG_FILE)
+        ? readFileSync(ETAG_FILE, "utf-8")
+        : null;
+
+    console.log("Downloading " + filename + " from web...");
+
+    try {
+        const res = await fetch(info.downloadUrl, {
+            headers: {
+                "User-Agent": USER_AGENT,
+                ...(cachedEtag ? { "If-None-Match": cachedEtag } : {})
+            }
+        });
+
+        if (res.status === 304 || (cachedEtag && res.headers.get("etag") === cachedEtag)) {
+            console.log("Up to date, not redownloading!");
+            return outputFile;
+        }
+
+        if (res.ok) {
+            const body = Readable.fromWeb(res.body);
+            await finished(body.pipe(createWriteStream(outputFile, {
+                mode: 0o755,
+                autoClose: true
+            })));
+
+            if (process.platform !== "win32") {
+                try {
+                    chmodSync(outputFile, 0o755);
+                } catch { }
+            }
+
+            if (info.size && typeof info.size === "number") {
+                const stats = statSync(outputFile);
+                if (stats.size !== info.size) {
+                    console.warn(`Warning: Downloaded file size (${stats.size}) differs from expected (${info.size})`);
+                }
+            }
+
+            if (res.headers.get("etag")) {
+                writeFileSync(ETAG_FILE, res.headers.get("etag"));
+            }
+
+            console.log("Finished downloading!");
+
+            return outputFile;
+        }
+
+        console.warn(`Installer download returned ${res.status} ${res.statusText}`);
+    } catch (err) {
+        console.warn(`Could not download installer: ${err.message}`);
+    }
+
+    // Fallback: If existing binary already in dist/Installer, use it
+    if (existsSync(outputFile)) {
+        console.log("Using cached installer binary:", outputFile);
+        return outputFile;
+    }
+
+    // Fallback: Check user's Downloads folder
+    const homeDir = process.env.USERPROFILE || process.env.HOME || "";
+    const downloadsFallback = join(homeDir, "Downloads", filename);
+    if (existsSync(downloadsFallback)) {
+        console.log(`Found installer in Downloads (${downloadsFallback}), copying to ${outputFile}...`);
+        copyFileSync(downloadsFallback, outputFile);
+        return outputFile;
+    }
+
+    throw new Error(
+        `Failed to download installer from ${info.downloadUrl} and no local binary was found.\n` +
+        `Please place ${filename} in ${FILE_DIR} or ~/Downloads.`
+    );
+}
+
+function findWindowsDiscords() {
+    const localAppData = process.env.LOCALAPPDATA;
+    if (!localAppData) return [];
+
+    const branches = ["Discord", "DiscordCanary", "DiscordPTB", "DiscordDevelopment"];
+    const found = [];
+
+    for (const branch of branches) {
+        const dir = join(localAppData, branch);
+        if (!existsSync(dir)) continue;
+
+        try {
+            const entries = readdirSync(dir, { withFileTypes: true });
+            const appDirs = entries
+                .filter(e => e.isDirectory() && e.name.startsWith("app-"))
+                .map(e => e.name)
+                .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+
+            if (appDirs.length > 0) {
+                const appPath = join(dir, appDirs[0]);
+                if (existsSync(join(appPath, "resources"))) {
+                    found.push({ branch, path: appPath });
+                }
+            }
+        } catch { }
+    }
+
+    return found;
+}
+
+async function resolveDiscordLocation(args) {
+    if (args.includes("--location") || args.includes("-location")) {
+        return;
+    }
+
+    if (process.platform !== "win32") {
+        return;
+    }
+
+    const discords = findWindowsDiscords();
+    if (discords.length === 0) {
+        return;
+    }
+
+    const branchIdx = args.findIndex(a => a === "--branch" || a === "-b" || a === "-branch");
+    if (branchIdx !== -1 && args[branchIdx + 1]) {
+        const target = args[branchIdx + 1].toLowerCase();
+        const match = discords.find(d => d.branch.toLowerCase().includes(target));
+        if (match) {
+            args.splice(branchIdx, 2);
+            args.push("--location", match.path);
+            return;
+        }
+    }
+
+    if (discords.length === 1 || !process.stdin.isTTY) {
+        if (branchIdx !== -1) {
+            args.splice(branchIdx, 2);
+        }
+        args.push("--location", discords[0].path);
+        return;
+    }
+
+    console.log("\nDetected Discord installations:");
+    discords.forEach((d, i) => console.log(`  [${i + 1}] ${d.branch} (${d.path})`));
+
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await new Promise(resolve => {
+        rl.question(`Select installation [1-${discords.length}] (default 1): `, ans => {
+            rl.close();
+            resolve(ans.trim());
+        });
+    });
+
+    if (branchIdx !== -1) {
+        args.splice(branchIdx, 2);
+    }
+    const chosenIdx = parseInt(answer, 10) - 1;
+    const selected = (chosenIdx >= 0 && chosenIdx < discords.length) ? discords[chosenIdx] : discords[0];
+    args.push("--location", selected.path);
+}
+
+function closeDiscord(installPath) {
+    if (process.platform === "win32") {
+        const branches = ["Discord", "DiscordCanary", "DiscordPTB", "DiscordDevelopment"];
+        for (const branch of branches) {
+            if (!installPath || installPath.toLowerCase().includes(branch.toLowerCase())) {
+                try {
+                    execFileSync("taskkill", ["/F", "/IM", `${branch}.exe`], { stdio: "ignore" });
+                } catch { }
+            }
+        }
+    } else if (process.platform === "linux") {
+        try {
+            execFileSync("killall", ["-9", "Discord", "DiscordCanary", "DiscordPTB", "DiscordDevelopment"], { stdio: "ignore" });
+        } catch { }
+    }
+}
+
+function sanitizeDiscordInstall(installPath) {
+    if (!installPath) return;
+    closeDiscord(installPath);
+
+    const resourcesDir = join(installPath, "resources");
+    if (!existsSync(resourcesDir)) return;
+
+    const appAsar = join(resourcesDir, "app.asar");
+    const backupAsar = join(resourcesDir, "_app.asar");
+
+    try {
+        if (existsSync(appAsar) && statSync(appAsar).isDirectory()) {
+            console.log(`Detected legacy directory '${appAsar}'. Restoring backup before patching...`);
+            rmSync(appAsar, { recursive: true, force: true });
+            if (existsSync(backupAsar)) {
+                renameSync(backupAsar, appAsar);
+                console.log("Restored original app.asar from backup!");
+            }
+        }
+    } catch (e) {
+        console.warn("Failed to sanitize app.asar:", e.message);
+    }
+}
+
+const installerBin = await ensureBinary();
+
+const argStart = process.argv.indexOf("--");
+const args = argStart === -1 ? [] : process.argv.slice(argStart + 1).filter(a => a !== "--");
+
+await resolveDiscordLocation(args);
+
+const locIdx = args.indexOf("--location");
+if (locIdx !== -1 && args[locIdx + 1]) {
+    sanitizeDiscordInstall(args[locIdx + 1]);
+}
+
+console.log("Now running Installer...");
+
+try {
+    execFileSync(installerBin, args, {
+        stdio: "inherit",
+        env: {
+            ...process.env,
+            TESTCORD_USER_DATA_DIR: BASE_DIR,
+            TESTCORD_DIRECTORY: join(BASE_DIR, "dist/desktop"),
+            TESTCORD_DEV_INSTALL: "1",
+            EQUICORD_USER_DATA_DIR: BASE_DIR,
+            EQUICORD_DIRECTORY: join(BASE_DIR, "dist/desktop"),
+            EQUICORD_DEV_INSTALL: "1"
+        }
+    });
+} catch {
+    console.error("Something went wrong. Please check the logs above.");
+}

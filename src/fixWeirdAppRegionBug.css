@@ -1,0 +1,97 @@
+/* Works around a very strange issue where *something* (electron?) will inject body { app-region: drag } when using online themes.
+   `initial` (== none) defeats that injected drag while, unlike `no-drag`, it does not contribute a subtracting region that can
+   swallow the titlebar's drag area. */
+body {
+    -webkit-app-region: initial !important;
+    app-region: initial !important;
+}
+
+/* keep titlebar draggable.
+   The JS titlebar patcher (Vencord.ts markTitlebar) adds .vc-titlebar-drag
+   to the bar element that owns the window buttons. */
+.vc-titlebar-drag,
+.vc-titlebar-drag > [class*="trailing_"],
+.vc-titlebar-drag > [class*="title_"],
+.vc-titlebar-drag > [class*="leading_"],
+.vc-titlebar-drag .backForwardButtons {
+    -webkit-app-region: drag !important;
+    app-region: drag !important;
+}
+
+/* All interactive elements inside the titlebar (and overlays) must be clickable (no-drag) */
+.vc-titlebar-drag a,
+.vc-titlebar-drag button,
+.vc-titlebar-drag [role="button"],
+.vc-titlebar-drag [tabindex],
+.vc-titlebar-drag [class*="clickable"],
+.vc-titlebar-drag [class*="winButton"],
+.vc-titlebar-drag [class*="winButtons"],
+.vc-titlebar-drag .tc-chrometabs-tab,
+.vc-titlebar-drag input,
+.vc-titlebar-drag textarea,
+.vc-titlebar-drag [contenteditable="true"],
+.vc-titlebar-drag [role="textbox"],
+[role="menu"],
+[role="dialog"],
+[class*="popout_"],
+[class*="backdrop_"] {
+    -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
+}
+
+/* Ensure interactive elements inside the titlebar can receive clicks */
+.vc-titlebar-drag a,
+.vc-titlebar-drag button,
+.vc-titlebar-drag [role="button"],
+.vc-titlebar-drag [tabindex],
+.vc-titlebar-drag [class*="clickable"],
+.vc-titlebar-drag [class*="winButton"],
+.vc-titlebar-drag [class*="winButtons"] {
+    pointer-events: auto !important;
+}
+
+/* Prevent custom status emoji images from stretching the profile popout.
+   Scoped to status/profile contexts only — NOT chat messages (those use
+   img.emoji at 24px+ and must keep their normal size). */
+[class*="statusEmoji"],
+[class*="statusEmoji"] img,
+[class*="userProfile"] img.emoji,
+[class*="userPopout"] img.emoji,
+[class*="profile-popout"] img.emoji,
+[class*="profilePopout"] img.emoji {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    flex-shrink: 0 !important;
+    object-fit: contain !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+}
+
+/* Modern Discord Visual Refresh Close Button styles */
+.vc-modal-close-btn,
+button[class*="closeButton"],
+button[class*="closeWithCircleBackground"],
+button[aria-label="Close"],
+button[aria-label="Close Modal"] {
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.vc-modal-close-btn:hover,
+button[class*="closeButton"]:hover,
+button[class*="closeWithCircleBackground"]:hover,
+button[aria-label="Close"]:hover,
+button[aria-label="Close Modal"]:hover {
+    background-color: var(--background-modifier-hover, rgb(255 255 255 / 8%));
+}
+
+.vc-modal-close-btn:active,
+button[class*="closeButton"]:active,
+button[class*="closeWithCircleBackground"]:active,
+button[aria-label="Close"]:active,
+button[aria-label="Close Modal"]:active {
+    background-color: var(--background-modifier-active, rgb(255 255 255 / 16%));
+}

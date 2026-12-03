@@ -1,0 +1,71 @@
+{
+    "manifest_version": 2,
+    "minimum_chrome_version": "91",
+    "name": "MaltCord Web",
+    "description": "A TestCord fork in your browser",
+    "author": "MaltCord",
+    "homepage_url": "https://codeberg.org/Testcord/TestCord",
+    "icons": {
+        "128": "icon.png"
+    },
+    "permissions": [
+        "webRequest",
+        "webRequestBlocking",
+        "*://*.discord.com/*",
+        "https://codeberg.org/*",
+        "https://raw.githubusercontent.com/*",
+        "https://api.groq.com/*",
+        "https://api.openai.com/*",
+        "https://api.cord.cat/*",
+        "https://geoseeer.com/*"
+    ],
+    "content_scripts": [
+        {
+            "run_at": "document_start",
+            "matches": [
+                "*://*.discord.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "all_frames": true,
+            "world": "ISOLATED"
+        },
+        {
+            "run_at": "document_start",
+            "matches": [
+                "*://*.discord.com/*"
+            ],
+            "js": [
+                "dist/Equicord.js"
+            ],
+            "all_frames": true,
+            "world": "MAIN"
+        }
+    ],
+    "background": {
+        "scripts": [
+            "background.js"
+        ]
+    },
+    "web_accessible_resources": [
+        "dist/Equicord.js",
+        "dist/Equicord.css",
+        "vendor/*"
+    ],
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "firefox@equicord.org",
+            "strict_min_version": "128.0",
+            "data_collection_permissions": {
+                "required": [
+                    "none"
+                ],
+                "optional": [
+                    "authenticationInfo",
+                    "locationInfo"
+                ]
+            }
+        }
+    }
+}

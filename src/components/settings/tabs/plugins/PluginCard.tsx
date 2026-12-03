@@ -17,6 +17,7 @@ import { Logger } from "@utils/Logger";
 import { Margins } from "@utils/margins";
 import { classes } from "@utils/misc";
 import { getPluginWarning, PluginWarningInfo } from "@utils/pluginWarnings";
+import { isMaltCordExclusivePlugin } from "@utils/maltcordPlugins";
 import { getTestcordModifiedDetails, isTestcordModified, TestcordPluginIconUrl } from "@utils/testcordIcons";
 import { Plugin, PluginTag } from "@utils/types";
 import { ConfirmModal, openModal, React, showToast, Toasts, Tooltip } from "@webpack/common";
@@ -113,7 +114,8 @@ export function PluginCard({
     const pluginMeta = PluginMeta[plugin.name] || { folderName: "", userPlugin: false };
     const isEquicordPlugin = pluginMeta.folderName?.startsWith("src/equicordplugins/") ?? false;
     const isVencordPlugin = pluginMeta.folderName?.startsWith("src/plugins/") ?? false;
-    const isTestcordPlugin = pluginMeta.folderName?.startsWith("src/testcordplugins/") ?? false;
+    const isMaltCordPlugin = isMaltCordExclusivePlugin(plugin.name);
+    const isTestcordPlugin = (pluginMeta.folderName?.startsWith("src/testcordplugins/") ?? false) && !isMaltCordPlugin;
     const isUserPlugin = pluginMeta?.userPlugin ?? false;
     const isModifiedPlugin = plugin.isModified ?? false;
     const isBDPlugin = pluginMeta.folderName?.startsWith("src/Betterdiscordplugins/") || plugin.tags?.includes("betterdiscord");
@@ -240,10 +242,16 @@ showToast(msg, Toasts.Type.FAILURE, {
             title: "Vencord Plugin"
         },
         {
-            condition: isTestcordPlugin,
+            condition: isMaltCordPlugin,
             src: TestcordPluginIconUrl,
             alt: "MaltCord",
             title: "MaltCord Plugin"
+        },
+        {
+            condition: isTestcordPlugin,
+            src: TestcordPluginIconUrl,
+            alt: "Testcord",
+            title: "Testcord Plugin"
         },
         {
             condition: isBDPlugin,
@@ -270,8 +278,8 @@ showToast(msg, Toasts.Type.FAILURE, {
     const maxVisibleTags = warning ? 1 : 2;
     const tags = React.useMemo(() => {
         const list = [...(plugin.tags ?? [])];
-        if (isTestcordMod && !list.includes("MaltCord Modified")) {
-            list.unshift("MaltCord Modified");
+        if (isTestcordMod && !list.includes("Testcord Modified")) {
+            list.unshift("Testcord Modified");
         }
         return list;
     }, [plugin.tags, isTestcordMod]);

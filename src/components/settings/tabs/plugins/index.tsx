@@ -34,6 +34,7 @@ import { Devs, EquicordDevs, TestcordDevs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { isTruthy } from "@utils/guards";
 import { Logger } from "@utils/Logger";
+import { isMaltCordExclusivePlugin } from "@utils/maltcordPlugins";
 import { Margins } from "@utils/margins";
 import { classes } from "@utils/misc";
 import { PluginTarget } from "@utils/pluginTargets";
@@ -152,6 +153,7 @@ const SearchStatus = {
     ENABLED: 2,
     DISABLED: 3,
     EQUICORD: 4,
+    MALTCORD: 14,
     TESTCORD: 5,
     VENCORD: 6,
     NEW: 7,
@@ -313,13 +315,13 @@ function PluginSettings() {
         for (const plugin of sortedPlugins) {
             const meta = PluginMeta[plugin.name];
             const folder = meta ? meta.folderName : "";
-            const category = folder.startsWith("src/testcordplugins/") ? "MaltCord" : folder.startsWith("src/equicordplugins/") ? "Equicord" : folder.startsWith("src/plugins/") ? "Vencord" : "Other";
+            const category = isMaltCordExclusivePlugin(plugin.name) ? "MaltCord" : folder.startsWith("src/testcordplugins/") ? "Testcord" : folder.startsWith("src/equicordplugins/") ? "Equicord" : folder.startsWith("src/plugins/") ? "Vencord" : "Other";
             for (const author of (plugin.authors || [])) {
                 if (!author || !author.name) continue;
                 if (!authors.has(author.name)) authors.set(author.name, { category, github: (author as any).github });
             }
         }
-        const grouped: Record<string, string[]> = { MaltCord: [], Equicord: [], Vencord: [], Other: [] };
+        const grouped: Record<string, string[]> = { MaltCord: [], Testcord: [], Equicord: [], Vencord: [], Other: [] };
         for (const [name, info] of authors.entries()) grouped[info.category].push(name);
         const result: Array<{ label: string; value: string; github: string; }> = [];
         for (const [cat, names] of Object.entries(grouped)) {
@@ -344,8 +346,11 @@ function PluginSettings() {
             case SearchStatus.EQUICORD:
                 if (!PluginMeta[plugin.name].folderName.startsWith("src/equicordplugins/")) return false;
                 break;
+            case SearchStatus.MALTCORD:
+                if (!isMaltCordExclusivePlugin(plugin.name)) return false;
+                break;
             case SearchStatus.TESTCORD:
-                if (!PluginMeta[plugin.name].folderName.startsWith("src/testcordplugins/")) return false;
+                if (!PluginMeta[plugin.name].folderName.startsWith("src/testcordplugins/") || isMaltCordExclusivePlugin(plugin.name)) return false;
                 break;
             case SearchStatus.VENCORD:
                 if (!PluginMeta[plugin.name].folderName.startsWith("src/plugins/")) return false;
@@ -377,7 +382,7 @@ function PluginSettings() {
         }
 
         if (tags.length && tags.some(t => {
-            if (t === "MaltCord Modified") return !isTestcordModified(plugin, PluginMeta[plugin.name]?.folderName);
+            if (t === "Testcord Modified") return !isTestcordModified(plugin, PluginMeta[plugin.name]?.folderName);
             return !plugin.tags?.includes(t);
         })) return false;
 
@@ -680,8 +685,9 @@ function PluginSettings() {
                             { label: "Show Enabled", value: SearchStatus.ENABLED },
                             { label: "Show Disabled", value: SearchStatus.DISABLED },
                             { label: "Show Equicord", value: SearchStatus.EQUICORD },
-                            { label: "Show MaltCord", value: SearchStatus.TESTCORD },
-                            { label: "Show MaltCord Modified", value: SearchStatus.TESTCORD_MODIFIED },
+                            { label: "Show MaltCord", value: SearchStatus.MALTCORD },
+                            { label: "Show Testcord", value: SearchStatus.TESTCORD },
+                            { label: "Show Testcord Modified", value: SearchStatus.TESTCORD_MODIFIED },
                             { label: "Show Vencord", value: SearchStatus.VENCORD },
                             { label: "Show New", value: SearchStatus.NEW },
                             hasUserPlugins && { label: "Show UserPlugins", value: SearchStatus.USER_PLUGINS },

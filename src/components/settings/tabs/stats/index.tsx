@@ -15,6 +15,7 @@ import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { getRepoCommitUrl, normalizeGitRemoteToUrl } from "@shared/repo";
 import { copyToClipboard } from "@utils/clipboard";
+import { isMaltCordExclusivePlugin } from "@utils/maltcordPlugins";
 import { Margins } from "@utils/margins";
 import { Plugin } from "@utils/types";
 import { React, showToast, Toasts } from "@webpack/common";
@@ -30,9 +31,10 @@ const isApiPlugin = (plugin: Plugin) => plugin.name?.endsWith("API") || plugin.r
 // make useSettings re-subscribe on every render.
 const WATCHED_PATHS = ["plugins.*"];
 
-function forkOf(name: string): "testcord" | "equicord" | "vencord" | "user" {
+function forkOf(name: string): "maltcord" | "testcord" | "equicord" | "vencord" | "user" {
     const folder = PluginMeta[name]?.folderName ?? "";
     if (PluginMeta[name]?.userPlugin || folder.startsWith("src/userplugins/")) return "user";
+    if (isMaltCordExclusivePlugin(name)) return "maltcord";
     if (folder.startsWith("src/testcordplugins/")) return "testcord";
     if (folder.startsWith("src/equicordplugins/")) return "equicord";
     return "vencord";
@@ -52,6 +54,7 @@ interface Stats {
 
 function computeStats(): Stats {
     const forks = {
+        maltcord: { enabled: 0, total: 0 },
         testcord: { enabled: 0, total: 0 },
         equicord: { enabled: 0, total: 0 },
         vencord: { enabled: 0, total: 0 },
@@ -204,7 +207,8 @@ function StatsTab() {
             <StatCard title="By category (enabled)" rows={s.categories.map(([tag, n]) => [tag, n])} />
 
             <StatCard title="By source" rows={[
-                ["MaltCord-exclusive", fork("testcord")],
+                ["MaltCord-exclusive", fork("maltcord")],
+                ["TestCord-exclusive", fork("testcord")],
                 ["Equicord", fork("equicord")],
                 ["Vencord", fork("vencord")],
                 ...(s.forks.user.total > 0 ? [["User plugins", fork("user")] as [string, React.ReactNode]] : []),

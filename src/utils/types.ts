@@ -81,7 +81,7 @@ export const PluginTags = [
     "loader",
     "experimental",
     "legacy",
-    "MaltCord Modified"
+    "Testcord Modified"
 ] as const;
 
 export type PluginTag = typeof PluginTags[number];

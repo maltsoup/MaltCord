@@ -1,0 +1,102 @@
+name: Release
+
+on:
+    push:
+        branches:
+            - main
+        tags:
+            - "v*"
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
+env:
+    FORCE_COLOR: true
+
+jobs:
+    build:
+        name: Build MaltCord
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build web
+              run: pnpm buildWebStandalone
+
+            - name: Build desktop
+              run: pnpm buildStandalone
+
+            - name: Generate plugin lists
+              run: |
+                  pnpm generatePluginJson dist/plugins.json
+                  pnpm generateEquicordPluginJson dist/equicordplugins.json
+                  pnpm generateVencordPluginJson dist/vencordplugins.json
+                  pnpm generateTestcordPluginJson dist/testcordplugins.json
+                  pnpm generateDevsList dist/devs.json
+
+            - name: Collect release files
+              run: |
+                  cd dist
+                  mkdir -p release
+
+                  cp browser/browser.* release/ 2>/dev/null || true
+                  cp Equicord.user.js release/ 2>/dev/null || true
+                  cp Equicord.user.js.LEGAL.txt release/ 2>/dev/null || true
+                  cp ./*.json release/ 2>/dev/null || true
+                  cp ./*.zip release/ 2>/dev/null || true
+                  cp ./*.asar release/ 2>/dev/null || true
+
+                  cp desktop/* release/ 2>/dev/null || true
+                  for file in equibop/*; do
+                      filename=$(basename "$file")
+                      cp "$file" "release/equibop${filename^}"
+                  done
+
+                  find release -size 0 -delete
+                  rm -f release/package.json release/*.map
+
+            - name: Publish release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+                      TAG="$GITHUB_REF_NAME"
+                      TITLE="MaltCord $GITHUB_REF_NAME"
+                  else
+                      TAG="latest"
+                      TITLE="MaltCord latest (${GITHUB_SHA::7})"
+                  fi
+
+                  if ! gh release view "$TAG" >/dev/null 2>&1; then
+                      gh release create "$TAG" \
+                          --target "$GITHUB_SHA" \
+                          --title "$TITLE" \
+                          --notes "Automated build from ${GITHUB_SHA}" \
+                          --prerelease
+                  fi
+
+                  gh release edit "$TAG" --title "$TITLE" --notes "Automated build from ${GITHUB_SHA}"
+                  gh release upload "$TAG" --clobber dist/release/*
+
+                  if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
+                      gh release edit "$TAG" --prerelease=false --latest
+                  fi

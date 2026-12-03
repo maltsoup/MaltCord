@@ -171,7 +171,7 @@ async function runUpdateCheck() {
 
                 openUpdateAvailableModal({
                     commits: changes,
-                    title: "TestCord has updated!",
+                    title: "MaltCord has updated!",
                     confirmText: "View Updates",
                     onConfirm: () => openSettingsTabModal(UpdaterTab!),
                     onUpdate: relaunch,
@@ -186,7 +186,7 @@ async function runUpdateCheck() {
 
         openUpdateAvailableModal({
             commits: changes,
-            title: "A TestCord update is available!",
+            title: "A MaltCord update is available!",
             confirmText: "View Updates",
             onConfirm: () => openSettingsTabModal(UpdaterTab!),
             onUpdate: async () => {

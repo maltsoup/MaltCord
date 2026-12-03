@@ -54,34 +54,33 @@ export const FORGES: Record<ForgeId, ForgeConfig> = {
         id: "github",
         name: "GitHub",
         host: "github.com",
-        repoSlug: "TestcordDev/TestCord",
-        repoUrl: "https://github.com/TestcordDev/TestCord",
-        gitCloneUrl: "https://github.com/TestcordDev/Testcord.git",
-        apiBase: "https://api.github.com/repos/TestcordDev/TestCord",
-        rawBase: "https://raw.githubusercontent.com/TestcordDev/TestCord/main",
+        repoSlug: "maltsoup/MaltCord",
+        repoUrl: "https://github.com/maltsoup/MaltCord",
+        gitCloneUrl: "https://github.com/maltsoup/MaltCord.git",
+        apiBase: "https://api.github.com/repos/maltsoup/MaltCord",
+        rawBase: "https://raw.githubusercontent.com/maltsoup/MaltCord/main",
         tbadgesRepoSlug: "Testcord/tbadges",
         tbadgesRepoUrl: "https://codeberg.org/Testcord/tbadges",
         tbadgesGitCloneUrl: "https://codeberg.org/Testcord/tbadges.git",
         tbadgesApiBase: "https://codeberg.org/api/v1/repos/Testcord/tbadges",
         tbadgesRawBase: "https://codeberg.org/api/v1/repos/Testcord/tbadges/raw",
-        tesktopUrl: "https://github.com/TestcordDev/Testktop",
-        installerRepoUrl: "https://github.com/TestcordDev/Testcordinstaller",
-        releaseDownloadBase: "https://github.com/TestcordDev/TestCord/releases/latest/download/",
-        releaseApiLatest: "https://api.github.com/repos/TestcordDev/TestCord/releases/latest",
-        releaseApiTagLatest: "https://api.github.com/repos/TestcordDev/TestCord/releases/tags/latest",
+        tesktopUrl: "https://github.com/maltsoup/MaltCord",
+        installerRepoUrl: "https://github.com/maltsoup/MaltCord",
+        releaseDownloadBase: "https://github.com/maltsoup/MaltCord/releases/latest/download/",
+        releaseApiLatest: "https://api.github.com/repos/maltsoup/MaltCord/releases/latest",
+        releaseApiTagLatest: "https://api.github.com/repos/maltsoup/MaltCord/releases/tags/latest",
         treePathPrefix: "tree/main"
     }
 };
 
-export const FORGE_ORDER: readonly ForgeId[] = ["codeberg", "github"];
+export const FORGE_ORDER: readonly ForgeId[] = ["github"];
 
 export const ORDERED_FORGES: readonly ForgeConfig[] = FORGE_ORDER.map(id => FORGES[id]);
 export const PRIMARY_FORGE: ForgeConfig = ORDERED_FORGES[0];
 export const FALLBACK_FORGE: ForgeConfig = ORDERED_FORGES[1];
 
 const OFFICIAL_SLUGS = new Set([
-    "testcord/testcord",
-    "testcorddev/testcord"
+    "maltsoup/maltcord"
 ]);
 
 function cleanRemoteString(remote: string): string {

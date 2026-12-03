@@ -8,11 +8,12 @@ import "./UpdateAvailableModal.css";
 
 import { Button } from "@components/Button";
 import { ModalFooter, openModal, type RenderModalProps } from "@utils/modal";
+import { TestcordPluginIconUrl } from "@utils/testcordIcons";
 import { Modal } from "@webpack/common";
 
 import { Flex } from "./Flex";
 
-const UPDATE_ICON = "https://cdn.discordapp.com/icons/1434211283317690502/f560c2b05d0def74e4e631eaffd65c2f.webp?size=1024";
+const UPDATE_ICON = TestcordPluginIconUrl;
 
 interface UpdateCommit {
     hash: string;

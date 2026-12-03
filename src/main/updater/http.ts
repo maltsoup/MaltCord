@@ -70,7 +70,7 @@ function getBranch(branch?: string) {
 async function fetchRelease(forge: ForgeConfig, branch: string) {
     const tag = branch === "main" ? "latest" : branch;
     const release = await forgeGet<Release>(forge, `/releases/tags/${tag}`);
-    const hash = release.name?.match(/\b([a-f0-9]{7,40})$/i)?.[1].toLowerCase();
+    const hash = release.name?.match(/\b([a-f0-9]{7,40})\)?$/i)?.[1].toLowerCase();
     if (!hash) throw new Error(`The ${branch} release on ${forge.name} is missing its build commit. Please try again once publishing finishes.`);
 
     const asset = release.assets?.find(asset => asset.name === ASAR_FILE);
@@ -95,7 +95,7 @@ async function calculateGitChanges(_event: unknown, requestedBranch?: string) {
     } catch {
         changes = [];
     }
-    if (!changes.length) changes.push({ hash: release.hash, author: "Testcord", message: `Update ${branch} to ${release.hash.slice(0, 7)}.` });
+    if (!changes.length) changes.push({ hash: release.hash, author: "MaltCord", message: `Update ${branch} to ${release.hash.slice(0, 7)}.` });
 
     return {
         diverged: false,

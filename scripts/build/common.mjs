@@ -95,7 +95,7 @@ export const gitBranch =
 
 export const banner = {
     js: `
-// Vencord ${gitHash}
+// MaltCord ${gitHash}
 // Standalone: ${IS_STANDALONE}
 // Platform: ${IS_STANDALONE === false ? process.platform : "Universal"}
 // Updater Disabled: ${IS_UPDATER_DISABLED}

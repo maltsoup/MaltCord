@@ -78,6 +78,154 @@ jobs:
                   find release -size 0 -delete
                   rm -f release/package.json release/*.map
 
+            - name: Upload mod build
+              uses: actions/upload-artifact@v4
+              with:
+                  name: mod-dist
+                  path: dist/release
+                  if-no-files-found: error
+
+    installers:
+        name: Build installers (Linux and cross-platform CLI)
+        runs-on: ubuntu-latest
+        continue-on-error: true
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup Go
+              uses: actions/setup-go@v5
+              with:
+                  go-version: "1.26.2"
+                  cache-dependency-path: installer/go.sum
+
+            - name: Install Linux GUI dependencies
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y pkg-config libx11-dev libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev libglx-dev libgl1-mesa-dev libxxf86vm-dev libglfw3-dev libsdl2-dev
+
+            - name: Build CLI installers
+              working-directory: installer
+              run: |
+                  set -euo pipefail
+                  VERSION=$(node -p "require('../package.json').version")
+                  SHA=${GITHUB_SHA::7}
+                  LDFLAGS="-s -w -X 'maltcordinstaller/buildinfo.InstallerGitHash=$SHA' -X 'maltcordinstaller/buildinfo.InstallerTag=$VERSION'"
+                  mkdir -p ../out
+
+                  build_cli() {
+                      CGO_ENABLED=0 GOOS="$1" GOARCH="$2" go build -tags cli -ldflags "$LDFLAGS" -o "../out/$3" .
+                  }
+
+                  build_cli linux amd64 MaltCordInstaller-linux-amd64-cli
+                  build_cli linux arm64 MaltCordInstaller-linux-arm64-cli
+                  build_cli darwin amd64 MaltCordInstaller-macos-amd64-cli
+                  build_cli darwin arm64 MaltCordInstaller-macos-arm64-cli
+                  chmod +x ../out/*
+
+            - name: Build Linux GUI installer
+              working-directory: installer
+              continue-on-error: true
+              run: |
+                  set -euo pipefail
+                  VERSION=$(node -p "require('../package.json').version")
+                  SHA=${GITHUB_SHA::7}
+                  LDFLAGS="-s -w -X 'maltcordinstaller/buildinfo.InstallerGitHash=$SHA' -X 'maltcordinstaller/buildinfo.InstallerTag=$VERSION'"
+                  CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -tags static -ldflags "$LDFLAGS" -o ../out/MaltCordInstaller-linux-amd64 .
+                  chmod +x ../out/*
+
+            - name: Upload installers
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: installers-linux
+                  path: out/*
+                  if-no-files-found: error
+
+    installers-windows:
+        name: Build installers (Windows)
+        runs-on: windows-latest
+        continue-on-error: true
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup Go
+              uses: actions/setup-go@v5
+              with:
+                  go-version: "1.26.2"
+                  cache-dependency-path: installer/go.sum
+
+            - name: Setup MSYS2
+              uses: msys2/setup-msys2@v2
+              with:
+                  path-type: inherit
+
+            - name: Install Windows dependencies
+              shell: msys2 {0}
+              run: pacman -S --noconfirm git mingw-w64-x86_64-gcc mingw-w64-x86_64-SDL2
+
+            - name: Build CLI installers
+              shell: msys2 {0}
+              working-directory: installer
+              run: |
+                  set -euo pipefail
+                  VERSION=$(node -p "require('../package.json').version")
+                  SHA=${GITHUB_SHA::7}
+                  LDFLAGS="-s -w -X 'maltcordinstaller/buildinfo.InstallerGitHash=$SHA' -X 'maltcordinstaller/buildinfo.InstallerTag=$VERSION'"
+                  mkdir -p ../out
+
+                  CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -tags cli -ldflags "$LDFLAGS" -o ../out/MaltCordInstaller-windows-amd64-cli.exe .
+                  CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -tags cli -ldflags "$LDFLAGS" -o ../out/MaltCordInstaller-windows-arm64-cli.exe .
+
+            - name: Build Windows GUI installer
+              shell: msys2 {0}
+              working-directory: installer
+              continue-on-error: true
+              run: |
+                  set -euo pipefail
+                  VERSION=$(node -p "require('../package.json').version")
+                  SHA=${GITHUB_SHA::7}
+                  LDFLAGS="-s -w -X 'maltcordinstaller/buildinfo.InstallerGitHash=$SHA' -X 'maltcordinstaller/buildinfo.InstallerTag=$VERSION'"
+                  CGO_ENABLED=1 GOOS=windows GOARCH=amd64 go build -tags "static gui" -ldflags "$LDFLAGS -H=windowsgui -extldflags=-static" -o ../out/MaltCordInstaller-windows-amd64.exe .
+
+            - name: Upload installers
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: installers-windows
+                  path: out/*
+                  if-no-files-found: error
+
+    release:
+        name: Publish release
+        needs: [build, installers, installers-windows]
+        if: needs.build.result == 'success'
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Download mod build
+              uses: actions/download-artifact@v4
+              with:
+                  name: mod-dist
+                  path: dist/release
+
+            - name: Download Linux installers
+              uses: actions/download-artifact@v4
+              continue-on-error: true
+              with:
+                  name: installers-linux
+                  path: dist/release
+
+            - name: Download Windows installers
+              uses: actions/download-artifact@v4
+              continue-on-error: true
+              with:
+                  name: installers-windows
+                  path: dist/release
+
             - name: Publish release
               env:
                   GH_TOKEN: ${{ github.token }}
@@ -105,5 +253,7 @@ jobs:
                   gh release upload "$TAG" --clobber dist/release/*
 
                   if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
+                      gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
+                          -f sha="${GITHUB_SHA}" -F force=true >/dev/null
                       gh release edit "$TAG" --prerelease=false --latest
                   fi

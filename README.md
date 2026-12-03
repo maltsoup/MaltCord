@@ -63,9 +63,27 @@ Every push to `main` publishes a rolling [latest release](https://github.com/mal
 
 Install `MaltCord.user.js` with a userscript manager such as Violentmonkey or Tampermonkey.
 
-**Desktop**
+**Desktop installer**
 
-The release ships the built bundle (`desktop.asar`, `patcher.js`, `renderer.js`). Inject it into Discord from a source checkout with `pnpm inject`, or use the Equibop artifacts.
+Every release includes installers that download `desktop.asar` and patch Discord for you.
+
+- **Windows:** download `MaltCordInstaller-windows-amd64.exe` and run it. On ARM64, use `MaltCordInstaller-windows-arm64-cli.exe`.
+- **Linux:** download `MaltCordInstaller-linux-amd64` (GUI) or `MaltCordInstaller-linux-amd64-cli`, then `chmod +x` and run it.
+- **macOS:** download `MaltCordInstaller-macos-arm64-cli` (Apple Silicon) or `MaltCordInstaller-macos-amd64-cli` (Intel), then `chmod +x` and run it.
+
+Or use the one-line scripts:
+
+```sh
+# Linux and macOS
+curl -fsSL https://raw.githubusercontent.com/maltsoup/MaltCord/main/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/maltsoup/MaltCord/main/install.ps1 | iex
+```
+
+The release also ships the raw build output (`desktop.asar`, `patcher.js`, `renderer.js`) and the Equibop artifacts.
 
 ## Credits
 

@@ -48,6 +48,25 @@ pnpm buildWeb
 
 The generated extension ZIP lands in `dist`.
 
+## Download
+
+Every push to `main` publishes a rolling [latest release](https://github.com/maltsoup/MaltCord/releases/latest).
+
+**Browser extension**
+
+1. Download `extension-chrome.zip` (Chromium) or `extension-firefox.zip` (Firefox).
+2. Unzip it.
+3. Chromium: open `chrome://extensions`, enable Developer mode, choose Load unpacked, and select the unzipped folder.
+4. Firefox: open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on, and select `manifest.json`.
+
+**Userscript**
+
+Install `MaltCord.user.js` with a userscript manager such as Violentmonkey or Tampermonkey.
+
+**Desktop**
+
+The release ships the built bundle (`desktop.asar`, `patcher.js`, `renderer.js`). Inject it into Discord from a source checkout with `pnpm inject`, or use the Equibop artifacts.
+
 ## Credits
 
 - [x2b](https://codeberg.org/x2b1) and the TestCord team for [TestCord](https://codeberg.org/Testcord/TestCord)

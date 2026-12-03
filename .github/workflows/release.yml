@@ -59,8 +59,12 @@ jobs:
                   mkdir -p release
 
                   cp browser/browser.* release/ 2>/dev/null || true
-                  cp Equicord.user.js release/ 2>/dev/null || true
-                  cp Equicord.user.js.LEGAL.txt release/ 2>/dev/null || true
+                  if [ -f Equicord.user.js ]; then
+                      mv Equicord.user.js MaltCord.user.js
+                      [ -f Equicord.user.js.LEGAL.txt ] && mv Equicord.user.js.LEGAL.txt MaltCord.user.js.LEGAL.txt
+                  fi
+                  cp ./*.user.js release/ 2>/dev/null || true
+                  cp ./*.user.js.LEGAL.txt release/ 2>/dev/null || true
                   cp ./*.json release/ 2>/dev/null || true
                   cp ./*.zip release/ 2>/dev/null || true
                   cp ./*.asar release/ 2>/dev/null || true
@@ -95,6 +99,9 @@ jobs:
                   fi
 
                   gh release edit "$TAG" --title "$TITLE" --notes "Automated build from ${GITHUB_SHA}"
+                  gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
+                      gh release delete-asset "$TAG" "$name" --yes >/dev/null 2>&1 || true
+                  done
                   gh release upload "$TAG" --clobber dist/release/*
 
                   if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then

@@ -30,7 +30,7 @@ interface ActionBarProps {
 export function ActionBar({ hint, primaryLabel, showActionsHint }: ActionBarProps) {
     return (
         <div className={cl("footer")}>
-            <span className={cl("footer-hint")}>{hint ?? "Testcord"}</span>
+            <span className={cl("footer-hint")}>{hint ?? "MaltCord"}</span>
             <div className={cl("footer-actions")}>
                 {primaryLabel && (
                     <span className={cl("footer-action")}>

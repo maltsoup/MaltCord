@@ -240,7 +240,7 @@ export default definePlugin({
   name: "ID Translater",
   description:
     "Automatically translates Discord IDs to clickable @ mentions or # references",
-    tags: ["Chat", "Utility", "Testcord Modified"],
+    tags: ["Chat", "Utility", "MaltCord Modified"],
   authors: [TestcordDevs.x2b],
   isModified: true,
   testcordModified: true,

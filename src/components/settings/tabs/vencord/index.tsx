@@ -56,8 +56,8 @@ function Switches() {
     const Switches = [
         {
             key: "useTestcordIcon",
-            title: "Use TestCord Icon",
-            description: "Replace the standard Discord logo icon with the custom TestCord icon.",
+            title: "Use MaltCord Icon",
+            description: "Replace the standard Discord logo icon with the custom MaltCord icon.",
         },
         {
             key: "separateSettingsByClient",
@@ -198,10 +198,10 @@ function EquicordSettings() {
                     subtitle="Thank you for donating!"
                     description={
                         isEquicordDonor(user?.id) && isVencordDonor(user?.id)
-                            ? "All Vencord users can see your Vencord donor badge, and Testcord users can see your Testcord donor badge. To change your Vencord donor badge, contact @vending.machine. For your Testcord donor badge, make a ticket in Testcord's server."
+                            ? "All Vencord users can see your Vencord donor badge, and MaltCord users can see your MaltCord donor badge. To change your Vencord donor badge, contact @vending.machine. For your MaltCord donor badge, make a ticket in MaltCord's server."
                             : isVencordDonor(user?.id)
                                 ? "All Vencord users can see your badge! You can manage your perks by messaging @vending.machine."
-                                : "All Testcord users can see your badge! You can manage your perks by making a ticket in Testcord's server."
+                                : "All MaltCord users can see your badge! You can manage your perks by making a ticket in MaltCord's server."
                     }
                     cardImage={VENNIE_DONATOR_IMAGE}
                     backgroundImage={DONOR_BACKGROUND_IMAGE}
@@ -212,7 +212,7 @@ function EquicordSettings() {
             ) : (
                 <SpecialCard
                     title="Support the Project"
-                    description="Please consider supporting the development of Testcord by donating!"
+                    description="Please consider supporting the development of MaltCord by donating!"
                     cardImage={donateImage}
                     backgroundImage={DONOR_BACKGROUND_IMAGE}
                     backgroundColor="#c3a3ce"
@@ -224,7 +224,7 @@ function EquicordSettings() {
                 <SpecialCard
                     title="Contributions"
                     subtitle="Thank you for contributing!"
-                    description="Since you've contributed to Testcord you now have a cool new badge!"
+                    description="Since you've contributed to MaltCord you now have a cool new badge!"
                     cardImage={COZY_CONTRIB_IMAGE}
                     backgroundImage={CONTRIB_BACKGROUND_IMAGE}
                     backgroundColor="#EDCC87"

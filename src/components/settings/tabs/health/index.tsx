@@ -409,9 +409,9 @@ function buildMinReport(excludeConflicts = false, excludeSourceChanges = false):
     const quarantined = PluginHealth.getQuarantinedPlugins();
 
     const lines: string[] = [
-        "TestCord Minimal Health Report",
+        "MaltCord Minimal Health Report",
         "",
-        "TestCord: " + VERSION,
+        "MaltCord: " + VERSION,
         "Discord Build: " + getBuildNumber() + " (" + window.GLOBAL_ENV.SENTRY_TAGS.buildId + ", " + window.GLOBAL_ENV.RELEASE_CHANNEL + ")",
     ];
 
@@ -2933,7 +2933,7 @@ function HealthTab() {
                         <Card className="vc-health-guide-card">
                             <HeadingSecondary>Safe Mode & Crash Recovery</HeadingSecondary>
                             <Paragraph color="text-subtle">
-                                Safe Mode boots TestCord with optional plugins disabled to help isolate client stutter and crashes. A plugin that crashes three or more times within 24 hours is quarantined automatically and kept disabled at startup; you can restore it from the Crash Recovery card on the Overview tab.
+                                Safe Mode boots MaltCord with optional plugins disabled to help isolate client stutter and crashes. A plugin that crashes three or more times within 24 hours is quarantined automatically and kept disabled at startup; you can restore it from the Crash Recovery card on the Overview tab.
                             </Paragraph>
                         </Card>
                     </div>

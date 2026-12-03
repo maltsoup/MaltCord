@@ -1507,7 +1507,7 @@ export function PrivacySecurityPanel() {
                                 </div>
                             </div>
                             <div className="ps-card-subtitle">
-                                TestCord's privacy suite blocks Discord tracking and screens supported request paths for watched telemetry and recognised credential leaks.
+                                MaltCord's privacy suite blocks Discord tracking and screens supported request paths for watched telemetry and recognised credential leaks.
                             </div>
 
                             {alerts.some(a => !a.acknowledged) && (

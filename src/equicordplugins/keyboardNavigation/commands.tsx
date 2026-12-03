@@ -26,16 +26,16 @@ export interface ButtonAction {
 }
 
 export const actions: ButtonAction[] = [
-    { id: "openTestcordSettings", label: "Open Testcord tab", callback: async () => await SettingsRouter.openUserSettings("testcord_main_panel"), registrar: "Testcord" },
-    { id: "openPluginSettings", label: "Open Plugin tab", callback: () => SettingsRouter.openUserSettings("testcord_plugins_panel"), registrar: "Testcord" },
-    { id: "openThemesSettings", label: "Open Themes tab", callback: () => SettingsRouter.openUserSettings("testcord_themes_panel"), registrar: "Testcord" },
-    { id: "openUpdaterSettings", label: "Open Updater tab", callback: () => SettingsRouter.openUserSettings("testcord_updater_panel"), registrar: "Testcord" },
-    { id: "openTestcordCloudSettings", label: "Open Cloud tab", callback: () => SettingsRouter.openUserSettings("etestcord_cloud_panel"), registrar: "EqTestcordicord" },
-    { id: "openBackupSettings", label: "Open Backup & Restore tab", callback: () => SettingsRouter.openUserSettings("testcord_backup_restore_panel"), registrar: "Testcord" },
-    { id: "restartClient", label: "Restart Client", callback: () => relaunch(), registrar: "Testcord" },
-    { id: "openQuickCSSFile", label: "Open Quick CSS File", callback: () => VencordNative.quickCss.openEditor(), registrar: "Testcord" },
-    { id: "openSettingsFolder", label: "Open Settings Folder", callback: async () => showItemInFolder(await VencordNative.settings.getSettingsDir()), registrar: "Testcord" },
-    { id: "openInGithub", label: "Open in Github", callback: async () => VencordNative.native.openExternal(await getRepo()), registrar: "Testcord" },
+    { id: "openTestcordSettings", label: "Open MaltCord tab", callback: async () => await SettingsRouter.openUserSettings("testcord_main_panel"), registrar: "MaltCord" },
+    { id: "openPluginSettings", label: "Open Plugin tab", callback: () => SettingsRouter.openUserSettings("testcord_plugins_panel"), registrar: "MaltCord" },
+    { id: "openThemesSettings", label: "Open Themes tab", callback: () => SettingsRouter.openUserSettings("testcord_themes_panel"), registrar: "MaltCord" },
+    { id: "openUpdaterSettings", label: "Open Updater tab", callback: () => SettingsRouter.openUserSettings("testcord_updater_panel"), registrar: "MaltCord" },
+    { id: "openTestcordCloudSettings", label: "Open Cloud tab", callback: () => SettingsRouter.openUserSettings("etestcord_cloud_panel"), registrar: "MaltCord" },
+    { id: "openBackupSettings", label: "Open Backup & Restore tab", callback: () => SettingsRouter.openUserSettings("testcord_backup_restore_panel"), registrar: "MaltCord" },
+    { id: "restartClient", label: "Restart Client", callback: () => relaunch(), registrar: "MaltCord" },
+    { id: "openQuickCSSFile", label: "Open Quick CSS File", callback: () => VencordNative.quickCss.openEditor(), registrar: "MaltCord" },
+    { id: "openSettingsFolder", label: "Open Settings Folder", callback: async () => showItemInFolder(await VencordNative.settings.getSettingsDir()), registrar: "MaltCord" },
+    { id: "openInGithub", label: "Open in Github", callback: async () => VencordNative.native.openExternal(await getRepo()), registrar: "MaltCord" },
 
     {
         id: "openInBrowser", label: "Open in Browser", callback: async () => {
@@ -123,7 +123,7 @@ export const actions: ButtonAction[] = [
 
             if (isOutdated) {
                 setTimeout(() => showNotification({
-                    title: "A Testcord update is available!",
+                    title: "A MaltCord update is available!",
                     body: "Click here to view the update",
                     permanent: true,
                     noPersist: true,

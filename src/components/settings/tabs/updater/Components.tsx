@@ -70,7 +70,7 @@ export function Newer(props: CommonProps) {
                 <ConfirmModal
                     {...modalProps}
                     title="Discard local changes?"
-                    subtitle="This resets your local Testcord files to the selected remote branch and removes untracked files before updating."
+                    subtitle="This resets your local MaltCord files to the selected remote branch and removes untracked files before updating."
                     confirmText="Discard and Update"
                     cancelText="Cancel"
                     variant="primary"
@@ -170,7 +170,7 @@ export function Updatable(props: CommonProps) {
                 <ConfirmModal
                     {...modalProps}
                     title="Discard local changes?"
-                    subtitle="This resets your local Testcord files to the selected remote branch and removes untracked files before updating."
+                    subtitle="This resets your local MaltCord files to the selected remote branch and removes untracked files before updating."
                     confirmText="Discard and Update"
                     cancelText="Cancel"
                     variant="primary"
@@ -311,7 +311,7 @@ export function Updatable(props: CommonProps) {
                 </Paragraph>
             ) : (
                 <Paragraph>
-                    You're running the latest version of Testcord.
+                    You're running the latest version of MaltCord.
                 </Paragraph>
             )}
         </>

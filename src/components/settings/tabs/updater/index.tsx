@@ -49,8 +49,8 @@ function EquibopSection() {
     return (
         <Flex className={Margins.bottom20} flexDirection="column" gap="1em">
             <Card variant="brand">
-                <Heading tag="h3" className={Margins.bottom8}>Desktop & Testcord</Heading>
-                <Paragraph>Desktop and Testcord are two separate things. This updater is for Testcord.</Paragraph>
+                <Heading tag="h3" className={Margins.bottom8}>Desktop & MaltCord</Heading>
+                <Paragraph>Desktop and MaltCord are two separate things. This updater is for MaltCord.</Paragraph>
                 <Paragraph className={Margins.top8}>
                     You receive separate popups for Tesktop updates. You can also manually update by installing the <Link href={PRIMARY_FORGE.tesktopUrl}>latest version</Link>.
                 </Paragraph>
@@ -89,20 +89,20 @@ function Updater() {
             <EquibopSection />
             <Heading className={Margins.top16}>Update Preferences</Heading>
             <Paragraph className={Margins.bottom20}>
-                Control how Testcord keeps itself up to date. You can choose to update automatically in the background or be notified when new updates are available.
+                Control how MaltCord keeps itself up to date. You can choose to update automatically in the background or be notified when new updates are available.
             </Paragraph>
 
             <div className="vc-settings-switches">
                 <FormSwitch
                     title="Automatically update"
-                    description="When enabled, Testcord will automatically download and install updates in the background without asking for confirmation. You\'ll need to restart Discord to apply the changes."
+                    description="When enabled, MaltCord will automatically download and install updates in the background without asking for confirmation. You\'ll need to restart Discord to apply the changes."
                     value={settings.autoUpdate}
                     onChange={(v: boolean) => settings.autoUpdate = v}
                     hideBorder
                 />
                 <FormSwitch
                     title="Get notified when an automatic update completes"
-                    description="Receive a notification when Testcord finishes downloading an update in the background, so you know when to restart Discord."
+                    description="Receive a notification when MaltCord finishes downloading an update in the background, so you know when to restart Discord."
                     value={settings.autoUpdateNotification}
                     onChange={(v: boolean) => settings.autoUpdateNotification = v}
                     disabled={!settings.autoUpdate}
@@ -132,7 +132,7 @@ function Updater() {
 
             <Heading className={Margins.top20}>Repository</Heading>
             <Paragraph className={Margins.bottom8}>
-                This is the repository where Testcord fetches updates from.
+                This is the repository where MaltCord fetches updates from.
             </Paragraph>
             <Paragraph color="text-subtle">
                 {repoPending

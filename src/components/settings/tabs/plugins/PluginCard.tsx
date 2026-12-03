@@ -242,8 +242,8 @@ showToast(msg, Toasts.Type.FAILURE, {
         {
             condition: isTestcordPlugin,
             src: TestcordPluginIconUrl,
-            alt: "Testcord",
-            title: "Testcord Plugin"
+            alt: "MaltCord",
+            title: "MaltCord Plugin"
         },
         {
             condition: isBDPlugin,
@@ -270,8 +270,8 @@ showToast(msg, Toasts.Type.FAILURE, {
     const maxVisibleTags = warning ? 1 : 2;
     const tags = React.useMemo(() => {
         const list = [...(plugin.tags ?? [])];
-        if (isTestcordMod && !list.includes("Testcord Modified")) {
-            list.unshift("Testcord Modified");
+        if (isTestcordMod && !list.includes("MaltCord Modified")) {
+            list.unshift("MaltCord Modified");
         }
         return list;
     }, [plugin.tags, isTestcordMod]);

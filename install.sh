@@ -30,6 +30,10 @@ echo "Downloading $binary..."
 curl -sS "$url" --output "$outfile" --location --fail
 chmod +x "$outfile"
 
+if [ "$#" -eq 0 ]; then
+    set -- --install --branch auto
+fi
+
 if [ "$os" = "macos" ]; then
     "$outfile" "$@"
 elif command -v sudo >/dev/null; then

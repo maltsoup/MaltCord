@@ -6,7 +6,7 @@
 
 import { definePluginSettings, useSettings } from "@api/Settings";
 import { Heading } from "@components/Heading";
-import { BackupRestoreIcon, BookmarkIcon, CloudIcon, InfoIcon, LogIcon, PaintbrushIcon, PatchHelperIcon, PluginsIcon, SafetyIcon, TestCordIcon, UpdaterIcon } from "@components/Icons";
+import { BackupRestoreIcon, BookmarkIcon, CloudIcon, InfoIcon, LogIcon, PaintbrushIcon, PatchHelperIcon, PluginsIcon, SafetyIcon, TestCordIcon, UpdaterIcon, VencordIcon } from "@components/Icons";
 import { Paragraph } from "@components/Paragraph";
 import {
     BackupAndRestoreTab,
@@ -854,7 +854,7 @@ export default definePlugin({
                         ))}
                     </>;
                 },
-                Icon: TestCordIcon as any
+                Icon: VencordIcon as any
             }),
             ...categoryDefs.map(buildEntry),
             ...this.customEntries.map(buildEntry)

@@ -301,11 +301,13 @@ showToast(msg, Toasts.Type.FAILURE, {
         <div className={cl("card-meta")}>
             <span className={cl("card-source")}>
                 {pluginDetails && (
-                    <img
-                        src={pluginDetails.src}
-                        alt={pluginDetails.alt}
-                        className={cl("source")}
-                    />
+                    pluginDetails.alt === "MaltCord"
+                        ? <CogWheel className={cl("source")} width={18} height={18} />
+                        : <img
+                            src={pluginDetails.src}
+                            alt={pluginDetails.alt}
+                            className={cl("source")}
+                        />
                 )}
                 {tooltip}
             </span>

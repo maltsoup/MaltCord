@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { CogWheel } from "@components/Icons";
 import { TestCordIcon } from "@components/TestCordLogo";
 import { Logger } from "@utils/Logger";
+import { isMaltCordExclusivePlugin } from "@utils/maltcordPlugins";
 import { getTestcordModifiedDetails, isTestcordModified, TestcordPluginIconUrl } from "@utils/testcordIcons";
 import { Plugin } from "@utils/types";
 import { filters, findByProps, findByPropsLazy, findCssClassesLazy, waitFor } from "@webpack";
@@ -30,7 +32,7 @@ const AutocompleteClasses = findCssClassesLazy(
     "base"
 );
 
-export type ProviderType = "Testcord" | "Equicord" | "Vencord" | "BetterDiscord" | "User";
+export type ProviderType = "MaltCord" | "Testcord" | "Equicord" | "Vencord" | "BetterDiscord" | "User";
 
 export interface ProviderInfo {
     provider: ProviderType;
@@ -42,6 +44,13 @@ export function getPluginProvider(pluginName: string): ProviderInfo {
     const folder = meta.folderName || "";
     const plugin = plugins[pluginName];
     const isBD = folder.startsWith("src/Betterdiscordplugins/") || plugin?.tags?.includes("betterdiscord");
+
+    if (isMaltCordExclusivePlugin(pluginName)) {
+        return {
+            provider: "MaltCord",
+            iconUrl: ""
+        };
+    }
 
     if (isTestcordModified(plugin, folder)) {
         const details = getTestcordModifiedDetails(plugin, folder);
@@ -154,7 +163,9 @@ function getPluginRowClass(): any {
                         className={AutocompleteClasses.autocompleteRowIcon}
                         style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 24, height: 24 }}
                     >
-                        {provider === "Testcord" ? (
+                        {provider === "MaltCord" ? (
+                            <CogWheel width={18} height={18} />
+                        ) : provider === "Testcord" ? (
                             <TestCordIcon size={18} />
                         ) : (
                             <img
